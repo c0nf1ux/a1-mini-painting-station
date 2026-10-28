@@ -11,17 +11,17 @@ separate shared package,
 other printer-adjacent projects (print-scale-guard, future modules) don't
 each reimplement the same FTPS/MQTTS client. `scripts/send_to_printer.py`
 and `print-profiles/flatten.py` in this repo are now thin wrappers over
-it — this project supplies only the printer config / overrides.json, the
+it - this project supplies only the printer config / overrides.json, the
 actual logic is in the shared package. Install it with
 `pip install -e ../bambu-print-tools` (adjust the path once it's cloned
 wherever you keep it) before running anything in this doc.**
 
-Deliberately not an MCP server — see that package's README for why. Every
+Deliberately not an MCP server - see that package's README for why. Every
 command below is a short-lived process, not a standing integration.
 
 ## Setup (one-time)
 
-Create `scripts/printer_config.local.json` (gitignored — never commit real
+Create `scripts/printer_config.local.json` (gitignored - never commit real
 credentials to this public repo):
 
 ```json
@@ -39,11 +39,11 @@ credentials to this public repo):
   Settings -> General first (newer Bambu firmware hides it otherwise; this
   does not disable cloud/Handy, they run in parallel with LAN access).
 
-## Stage 1 — done (2026-09-10): send-only
+## Stage 1 - done (2026-09-10): send-only
 
 `scripts/send_to_printer.py` uploads a sliced `.3mf`/`.gcode` straight to
 the printer's onboard storage over **implicit FTPS** (port 990, user
-`bblp`, password = Access Code) — the same mechanism OrcaSlicer's own
+`bblp`, password = Access Code) - the same mechanism OrcaSlicer's own
 "Send" button uses under the hood (confirmed by inspecting its FTP URL in
 the app's debug log). No GUI involved.
 
@@ -55,16 +55,16 @@ python scripts/send_to_printer.py --list              # list files on printer, n
 After upload, pick the file from **Print Files** on the printer's own
 touchscreen and start it manually.
 
-Cert verification is intentionally disabled for this one connection —
+Cert verification is intentionally disabled for this one connection -
 Bambu printers use a self-signed cert locally with no real CA, and the
 Access Code (not cert trust) is the actual auth boundary. See the comment
 in `send_to_printer.py` before copying this pattern anywhere else.
 
-## Stage 2 — built (2026-10-28), not yet hardware-verified: auto-start
+## Stage 2 - built (2026-10-28), not yet hardware-verified: auto-start
 
 Bambu printers accept a `project_file` command over MQTTS (port 8883, same
 `bblp`/Access Code auth) that starts a print from a file already on the
-printer's storage — this is the exact command OrcaSlicer sent, captured
+printer's storage - this is the exact command OrcaSlicer sent, captured
 directly from its debug log on 2026-09-10:
 
 ```json
@@ -84,21 +84,21 @@ python -m bambu_print_tools monitor scripts/printer_config.local.json
 
 **Try it with a cheap/disposable test file first.** If the printer ignores
 or rejects it, re-capture the full, untruncated command from a slicer's
-debug log while it starts a real print and extend that function — don't
+debug log while it starts a real print and extend that function - don't
 guess additional fields without a real capture to verify against.
 
 `monitor` also knows the printer's reported `gcode_state` on first connect
 is its LAST STORED state, not necessarily live (it can be stale `FAILED`
-from a previous, already-ended job) — it won't report a real end-of-job
+from a previous, already-ended job) - it won't report a real end-of-job
 signal until it's actually observed `RUNNING` first in that session.
 
 ## Known gotcha this automation sidesteps
 
 **Closing OrcaSlicer while a print is running via its own "Send" flow
-aborts the print** — confirmed directly (2026-09-10: closed the app at 31%
+aborts the print** - confirmed directly (2026-09-10: closed the app at 31%
 complete, print stopped on the printer, 5g filament used). This doesn't
 apply to prints started from the touchscreen or, once Stage 2 lands, prints
-started via the MQTT command directly — neither depends on any app staying
+started via the MQTT command directly - neither depends on any app staying
 open on the PC. See project memory for the full incident writeup.
 
 ## Slicing (CLI, no GUI)
@@ -110,13 +110,13 @@ Use the wrapper:
 ```
 
 It flattens the stock Bambu presets (the CLI does not resolve their
-`inherits` chains — it silently substitutes program defaults), applies
+`inherits` chains - it silently substitutes program defaults), applies
 this project's corrections from `print-profiles/overrides.json`, and
 slices with the nozzle-specific machine preset (`Bambu Lab A1 mini 0.4
 nozzle.json`, not the bare model file, which errors on `--load-settings`).
 
 **Why this replaced the raw CLI recipe:** bottle_row test print #1
-(2026-09-10) failed — the raw recipe's slice ran the bed at 35 °C on a
+(2026-09-10) failed - the raw recipe's slice ran the bed at 35 °C on a
 plate that needs 65 °C and added no brim, so a 135 mm PLA slab peeled off
 at ~6 mm and spaghetti'd. Full post-mortem and the corrected settings:
 `print-profiles/README.md`.

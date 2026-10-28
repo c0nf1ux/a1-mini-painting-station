@@ -1,7 +1,7 @@
 # A1 Mini Modular Painting Station
 
 Parametric OpenSCAD modules for a mini-figure painting station, sized to
-actually fit the Bambu A1 mini's 180×180×180mm bed — the plate-size gap most
+actually fit the Bambu A1 mini's 180×180×180mm bed - the plate-size gap most
 existing "modular art station" designs on MakerWorld/Printables don't
 account for. Six connector-compatible modules (bottle row, water reservoir,
 wet holder, scrubber insert, marker holders, handle dock) join through one
@@ -28,7 +28,7 @@ See [`docs/AUTOMATION.md`](docs/AUTOMATION.md) for the full pipeline.
 
 ## Print feedback
 
-Drop photos of real prints in [`print-feedback/`](print-feedback/) — see
+Drop photos of real prints in [`print-feedback/`](print-feedback/) - see
 that folder's README for the naming convention and what happens next.
 
 ## License

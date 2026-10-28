@@ -7,7 +7,7 @@ earlier project notes) into an actual repo folder.
 ## How it works
 
 1. After printing a module, drop a photo (or a few, different angles) in
-   this folder: `print-feedback/<module-name>_<YYYY-MM-DD>.jpg` — e.g.
+   this folder: `print-feedback/<module-name>_<YYYY-MM-DD>.jpg` - e.g.
    `print-feedback/bottle_row_2026-10-28.jpg`. Multiple shots of the same
    print: suffix `_1`, `_2`, etc.
 2. Describe the issue (or "looks great, ship it") in chat, pointing at the
@@ -25,13 +25,13 @@ earlier project notes) into an actual repo folder.
 ## Naming, so old photos stay useful as a record
 
 `<module-name>` matches the actual `.scad` file under `modules/` (e.g.
-`bottle_row`, `water_reservoir`), not a free-text description — this keeps
+`bottle_row`, `water_reservoir`), not a free-text description - this keeps
 the folder greppable against git history and `docs/PROJECT-SPEC.md`'s
 module list.
 
 ## Tracked, not gitignored
 
 This repo already tracks `*.png`/image types through Git LFS
-(`.gitattributes`) — photos here are kept as a real record of what each
+(`.gitattributes`) - photos here are kept as a real record of what each
 module actually printed like, not scratch files. Use `.jpg`/`.png`
 directly; don't bother converting phone photos to anything else first.
