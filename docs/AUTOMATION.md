@@ -5,6 +5,20 @@ makes both crawl. The goal is to get a sliced file onto the A1 mini and
 printing without ever opening the OrcaSlicer window, so slicing/iteration
 can happen entirely from the CLI/editor side.
 
+**The FTP/MQTT mechanics behind Stage 1 and Stage 2 below now live in a
+separate shared package,
+[bambu-print-tools](https://github.com/c0nf1ux/bambu-print-tools), so
+other printer-adjacent projects (print-scale-guard, future modules) don't
+each reimplement the same FTPS/MQTTS client. `scripts/send_to_printer.py`
+and `print-profiles/flatten.py` in this repo are now thin wrappers over
+it — this project supplies only the printer config / overrides.json, the
+actual logic is in the shared package. Install it with
+`pip install -e ../bambu-print-tools` (adjust the path once it's cloned
+wherever you keep it) before running anything in this doc.**
+
+Deliberately not an MCP server — see that package's README for why. Every
+command below is a short-lived process, not a standing integration.
+
 ## Setup (one-time)
 
 Create `scripts/printer_config.local.json` (gitignored — never commit real
@@ -46,7 +60,7 @@ Bambu printers use a self-signed cert locally with no real CA, and the
 Access Code (not cert trust) is the actual auth boundary. See the comment
 in `send_to_printer.py` before copying this pattern anywhere else.
 
-## Stage 2 — planned, not yet built: auto-start
+## Stage 2 — built (2026-10-28), not yet hardware-verified: auto-start
 
 Bambu printers accept a `project_file` command over MQTTS (port 8883, same
 `bblp`/Access Code auth) that starts a print from a file already on the
@@ -59,9 +73,24 @@ directly from its debug log on 2026-09-10:
 "use_ams": false, ...}}
 ```
 
-Once Stage 1's reliability is confirmed across a few real uploads, extend
-`send_to_printer.py` (or add `start_print.py`) to publish this over MQTT
-right after upload — fully hands-off, no touchscreen step either.
+That capture was truncated (the `...`), so there may be fields a real
+printer expects that aren't sent yet. Implemented in
+`bambu_print_tools.mqtt_client.build_start_print_payload`/`start_print`:
+
+```bash
+python -m bambu_print_tools start-print scripts/printer_config.local.json <name>.gcode.3mf
+python -m bambu_print_tools monitor scripts/printer_config.local.json
+```
+
+**Try it with a cheap/disposable test file first.** If the printer ignores
+or rejects it, re-capture the full, untruncated command from a slicer's
+debug log while it starts a real print and extend that function — don't
+guess additional fields without a real capture to verify against.
+
+`monitor` also knows the printer's reported `gcode_state` on first connect
+is its LAST STORED state, not necessarily live (it can be stale `FAILED`
+from a previous, already-ended job) — it won't report a real end-of-job
+signal until it's actually observed `RUNNING` first in that session.
 
 ## Known gotcha this automation sidesteps
 

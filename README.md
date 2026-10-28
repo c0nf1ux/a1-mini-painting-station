@@ -12,6 +12,25 @@ See [`docs/PROJECT-SPEC.md`](docs/PROJECT-SPEC.md) for the full design and
 [`docs/PUBLISH-CHECKLIST.md`](docs/PUBLISH-CHECKLIST.md) for what has to be
 true before any module ships publicly.
 
+## Printer automation + mesh checks
+
+`scripts/send_to_printer.py`, `print-profiles/flatten.py`, and
+`scripts/check_module.py` are thin wrappers over a separate shared
+package, [bambu-print-tools](https://github.com/c0nf1ux/bambu-print-tools)
+(FTP send, MQTT live-status/start-print, OrcaSlicer preset flattening,
+mesh sanity checks). Install it first:
+
+```bash
+pip install -e ../bambu-print-tools
+```
+
+See [`docs/AUTOMATION.md`](docs/AUTOMATION.md) for the full pipeline.
+
+## Print feedback
+
+Drop photos of real prints in [`print-feedback/`](print-feedback/) — see
+that folder's README for the naming convention and what happens next.
+
 ## License
 
 MIT for the shared connector library and parameter template (`lib/`,

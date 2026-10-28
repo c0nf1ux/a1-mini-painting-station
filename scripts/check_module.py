@@ -1,9 +1,15 @@
 #!/usr/bin/env python3
-"""Verify a rendered module STL fits the A1 mini bed and (optionally) is watertight."""
+"""Verify a rendered module STL fits the A1 mini bed and (optionally) is
+watertight. Thin project-specific wrapper over bambu_print_tools.mesh_check
+(shared toolkit: https://github.com/c0nf1ux/bambu-print-tools) - this file
+only supplies the A1 mini's 180mm bed, the actual checks live there now."""
 import sys
+
 import trimesh
 
-BED_MM = 180.0
+from bambu_print_tools.mesh_check import check_bed_fit, is_watertight
+
+BED_MM = (180.0, 180.0, 180.0)
 
 
 def check(stl_path, require_watertight=False):
@@ -11,12 +17,11 @@ def check(stl_path, require_watertight=False):
     x, y, z = mesh.bounding_box.extents
     print(f"{stl_path}: bounding box {x:.1f} x {y:.1f} x {z:.1f} mm")
     ok = True
-    for label, dim in (("X", x), ("Y", y), ("Z", z)):
-        if dim > BED_MM:
-            print(f"FAIL: {label} extent {dim:.1f}mm exceeds {BED_MM}mm bed edge")
-            ok = False
+    for failure in check_bed_fit(mesh, BED_MM):
+        print(f"FAIL: {failure}")
+        ok = False
     if require_watertight:
-        if mesh.is_watertight:
+        if is_watertight(mesh):
             print("OK: watertight")
         else:
             print("FAIL: not watertight")
