@@ -60,7 +60,7 @@ Bambu printers use a self-signed cert locally with no real CA, and the
 Access Code (not cert trust) is the actual auth boundary. See the comment
 in `send_to_printer.py` before copying this pattern anywhere else.
 
-## Stage 2 - built (2026-10-28), not yet hardware-verified: auto-start
+## Stage 2 - auto-start (built 2026-10-28, command accepted by the printer 2026-11-29)
 
 Bambu printers accept a `project_file` command over MQTTS (port 8883, same
 `bblp`/Access Code auth) that starts a print from a file already on the
@@ -73,33 +73,50 @@ directly from its debug log on 2026-09-10:
 "use_ams": false, ...}}
 ```
 
-That capture was truncated (the `...`), so there may be fields a real
-printer expects that aren't sent yet. Implemented in
-`bambu_print_tools.mqtt_client.build_start_print_payload`/`start_print`:
+That capture was truncated (the `...`). Implemented in
+`bambu_print_tools.mqtt_client.build_start_print_payload`/`start_print`.
+
+On 2026-11-29 this A1 mini (LAN mode, Developer Mode on) accepted the
+unchanged payload: it replied `result: success`, went from `PREPARE` to
+`RUNNING`, and began printing a file sent with Stage 1. Not covered by that
+test:
+
+- The command was sent with `mqtt_client.start_print` from a script that
+  read the reply. The `start-print` subcommand below hasn't been run against
+  the printer and doesn't read the reply.
+- The AMS (`--use-ams`) is untested.
+
+Before starting, make sure the plate is clear and the printer is idle with
+no faults. Then:
 
 ```bash
 python -m bambu_print_tools start-print scripts/printer_config.local.json <name>.gcode.3mf
 python -m bambu_print_tools monitor scripts/printer_config.local.json
 ```
 
-**Try it with a cheap/disposable test file first.** If the printer ignores
-or rejects it, re-capture the full, untruncated command from a slicer's
-debug log while it starts a real print and extend that function - don't
-guess additional fields without a real capture to verify against.
+Use `monitor` to confirm the print started. If the printer ignores or
+rejects the command, re-capture the full, untruncated command from a
+slicer's debug log while it starts a real print and extend that function -
+don't guess additional fields without a real capture to verify against.
 
 `monitor` also knows the printer's reported `gcode_state` on first connect
 is its LAST STORED state, not necessarily live (it can be stale `FAILED`
 from a previous, already-ended job) - it won't report a real end-of-job
 signal until it's actually observed `RUNNING` first in that session.
 
+`monitor` needs bambu-print-tools from 2026-11-29 or later. Older copies exit
+at once with no output. It waits up to 10 seconds for the printer to
+acknowledge the connection and exits with an error if it doesn't; a stale
+Access Code is one thing to check (it can change when LAN mode is toggled).
+
 ## Known gotcha this automation sidesteps
 
 **Closing OrcaSlicer while a print is running via its own "Send" flow
 aborts the print** - confirmed directly (2026-09-10: closed the app at 31%
 complete, print stopped on the printer, 5g filament used). This doesn't
-apply to prints started from the touchscreen or, once Stage 2 lands, prints
-started via the MQTT command directly - neither depends on any app staying
-open on the PC. See project memory for the full incident writeup.
+apply to prints started from the touchscreen or via the Stage 2 MQTT
+command - on 2026-11-29 the print kept running after the script that sent
+the command disconnected. See project memory for the full incident writeup.
 
 ## Slicing (CLI, no GUI)
 
